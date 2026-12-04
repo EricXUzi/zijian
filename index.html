@@ -7,9 +7,10 @@
   <meta name="description" content="查香港繁体字，用手写楷书和米字格对照笔画。">
   <title>字間 · 简繁转换</title>
   <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css?v=speech1">
+  <link rel="stylesheet" href="style.css?v=speech2">
   <script src="assets/opencc-1.4.2.js" defer></script>
-  <script src="cantonese-reader.js?v=1" defer></script>
+  <script src="cantonese-audio.js?v=1" defer></script>
+  <script src="cantonese-reader.js?v=2" defer></script>
   <script src="app.js?v=speech1" defer></script>
   <script src="assets/learning-data.js" defer></script>
   <script src="stroke-player.js" defer></script>
@@ -56,7 +57,7 @@
       <section class="panel result" aria-labelledby="result-title">
         <div class="panel-head"><h2><svg class="icon"><use href="#icon-book"/></svg><span id="result-title">香港繁体</span></h2>
           <div class="result-tools"><button type="button" id="sentence-read" class="text-btn read-button" disabled><svg class="icon" aria-hidden="true"><use id="read-icon" href="#icon-speaker"/></svg><span id="read-label">粤语朗读</span></button><button type="button" class="text-btn grid-button" id="grid" aria-pressed="true"><svg class="icon"><use href="#icon-grid"/></svg>米字格</button></div></div>
-        <p id="read-status" class="read-status" role="status"></p>
+        <div class="read-settings"><label>朗读声音 <select id="read-voice"><option value="site">站内粤语</option><option value="device">设备粤语</option></select></label><p id="read-status" class="read-status" role="status"></p></div>
         <div class="paper" id="paper"><div id="output" class="output gridded" lang="zh-HK" role="region" aria-label="转换结果" tabindex="0"></div><p class="empty" id="empty" hidden>输入文字后，楷书会显示在这里。</p></div>
         <div class="result-foot"><div class="size-control"><label for="size">字号</label><input id="size" type="range" min="24" max="120" step="2" value="56"><output for="size" id="size-value">56</output></div>
           <button type="button" id="copy" class="copy"><svg class="icon"><use id="copy-icon" href="#icon-copy"/></svg><span id="copy-label">复制结果</span></button></div>
@@ -116,10 +117,11 @@
   <noscript><p class="wrap">请在浏览器中启用 JavaScript（网页脚本）以转换文字。</p></noscript>
   <dialog id="details" aria-labelledby="dialog-title"><div class="dialog-head"><h2 id="dialog-title">使用说明</h2><button type="button" id="close" aria-label="关闭"><svg class="icon"><use href="#icon-close"/></svg></button></div>
     <div id="help-content" class="dialog-body"><h3>查一个词</h3><p>在原文框输入或粘贴字词，右侧会即时显示楷书。遇到「发」「干」等字，输入整个词更准确。</p>
-      <h3>听整句粤语</h3><p>输入一句或一段话，点结果旁的「粤语朗读」，就会按原句用词连续朗读。两个转换方向都可以听。再点一次可以停止。朗读使用设备里的粤语声音。</p>
+      <h3>听整句粤语</h3><p>点「粤语朗读」按原句用词连续朗读，再点一次可以停止。默认使用站内粤语，首次播放会下载声音。也可以选「设备粤语」，听手机或电脑自带的声音。两个转换方向都能听，文字留在本机。</p>
       <h3>查读音与笔顺</h3><p>点转换结果中的字，或到「小学字词」按部首、笔画、粤语或普通话拼音找字。点拼音听读音，点「下一笔」逐笔对照。官方字卡提供完整配词和不同粤音标记。</p><h3>对着写</h3><p>拖动字号滑块放大笔画，点「米字格」开关辅助线。字号和米字格设置会保存在当前浏览器。</p>
       <h3>读香港繁体</h3><p>点「香港繁体 → 简体」，可以把学校通告转成简体来读。切换方向时，当前结果会成为新的原文。转换保留原句用词，粤语口语词也会保留。</p></div>
     <div id="credits-content" class="dialog-body" hidden><h3>香港字形</h3><p>繁体字优先使用「自由香港楷书」。这套字库以香港小学常用字为基础，字库未收录的字会使用备用楷书或设备字体。</p><p><a href="https://freehkfonts.opensource.hk/download/" target="_blank" rel="noopener">自由香港字型</a> · <a href="credits/hong-kong-kai-notice.txt" target="_blank" rel="noopener">鸣谢与署名</a> · <a href="https://creativecommons.org/licenses/by/4.0/deed.zh-hans" target="_blank" rel="noopener">署名 4.0 授权</a></p>
+      <h3>整句粤语朗读</h3><p>站内声音采用 Cameron Wong 的 Ekho 粤语录音与粤拼词库，按词选择读音，再依标点合成整句。<a href="credits/cantonese-audio.txt" target="_blank" rel="noopener">声音和词库署名及授权</a></p>
       <h3>简体与备用楷书</h3><p>采用霞鹜文楷常规字重，节选简体与香港常用字符制作网页字库。</p><p><a href="https://github.com/lxgw/LxgwWenKai" target="_blank" rel="noopener">霞鹜文楷项目</a> · <a href="credits/wenkai-license.txt" target="_blank" rel="noopener">字体授权</a></p>
       <h3>小学字词与笔顺</h3><p>官方字卡和学段核对自香港教育局。站内读音另取自 Unicode 汉字数据库和开放粤拼词库；笔顺示意采用开放字形与香港笔序对照。字形细节可与官方原版对读。</p><p><a href="credits/learning.txt" target="_blank" rel="noopener">数据、笔顺来源及授权</a></p><h3>简繁转换</h3><p>使用 OpenCC（开放中文转换）及其香港字形规则，在浏览器内转换。</p><p><a href="https://github.com/nk2028/opencc-js" target="_blank" rel="noopener">转换组件</a> · <a href="credits/opencc-license.txt" target="_blank" rel="noopener">组件授权</a> · <a href="credits/opencc-third-party.txt" target="_blank" rel="noopener">词库授权</a></p></div>
   </dialog>

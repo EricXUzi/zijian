@@ -39,19 +39,45 @@
     const label = document.getElementById('read-label');
     const icon = document.getElementById('read-icon');
     const status = document.getElementById('read-status');
+    const preference = document.getElementById('read-voice');
+    const siteAudio = window.createCantoneseAudio();
+    try { if (localStorage.getItem('zijian.voice') === 'device') preference.value = 'device'; } catch { /* Optional preference. */ }
     const synth = window.speechSynthesis;
     const available = synth && typeof window.SpeechSynthesisUtterance === 'function';
-    const missingVoice = '当前浏览器没有可用的本机粤语声音。请在设备的朗读设置中下载「粤语（香港）」声音，再回来点朗读。';
     let text = '', active = null, timer;
 
     function finish(message = '') {
       const session = active;
       active = null;
       clearTimeout(timer);
+      if (session) siteAudio.stop();
       if (session?.utterance) synth.cancel();
       label.textContent = '粤语朗读';
       icon.setAttribute('href', '#icon-speaker');
       status.textContent = message;
+    }
+
+    async function useSiteVoice(session, reason = '') {
+      if (active !== session || session.site) return;
+      session.site = true;
+      clearTimeout(timer);
+      if (session.utterance) {
+        session.utterance = null;
+        synth.cancel();
+        session.index--; // Restart only the unfinished chunk.
+      }
+      document.dispatchEvent(new Event('zijian-sentence-audio'));
+      status.textContent = reason || '正在准备站内声音，首次播放需要载入语音…';
+      try {
+        while (active === session && session.index < session.chunks.length) {
+          await siteAudio.play(session.chunks[session.index++], () => active === session, () => {
+            if (active === session) status.textContent = '正在用站内粤语朗读…';
+          });
+        }
+        if (active === session) finish('朗读完毕。');
+      } catch (error) {
+        if (active === session) finish(error.message || '未能播放站内声音，请重试或切换设备声音。');
+      }
     }
 
     function speakNext(session) {
@@ -67,7 +93,7 @@
         clearTimeout(timer);
         status.textContent = '正在用粤语朗读…';
         // Some devices report a start even when their audio service never finishes.
-        timer = setTimeout(() => finish('设备没有回应。请检查媒体音量和系统里的粤语声音，再点朗读。'),
+        timer = setTimeout(() => useSiteVoice(session, '设备没有回应，正在切换到站内粤语…'),
           12000 + Array.from(chunk).length * 1000);
       };
       utterance.onend = () => {
@@ -76,18 +102,17 @@
         session.utterance = null;
         speakNext(session);
       };
-      utterance.onerror = event => {
+      utterance.onerror = () => {
         if (active !== session || session.utterance !== utterance) return;
-        finish(event.error === 'voice-unavailable' || event.error === 'language-unavailable'
-          ? missingVoice : '朗读中断，请再点一次「粤语朗读」。');
+        useSiteVoice(session, '设备声音未能播放，正在切换到站内粤语…');
       };
-      timer = setTimeout(() => finish('声音未能启动，请再点一次，或检查设备的粤语声音设置。'), 10000);
-      try { synth.speak(utterance); } catch { finish('未能开始朗读，请检查设备的粤语声音设置。'); }
+      timer = setTimeout(() => useSiteVoice(session, '设备声音未启动，正在切换到站内粤语…'), 7000);
+      try { synth.speak(utterance); } catch { useSiteVoice(session); }
     }
 
     function startWhenReady() {
       const session = active;
-      if (!session || session.voice) return;
+      if (!session || session.voice || session.site) return;
       const voice = cantoneseVoice(synth.getVoices());
       if (!voice) return;
       clearTimeout(timer);
@@ -101,16 +126,23 @@
     }
     button.addEventListener('click', () => {
       if (active) { finish('已停止朗读。'); return; }
-      if (!available) { finish('这个浏览器未提供语音朗读，请用设备上的其他浏览器打开本站。'); return; }
-      active = { chunks:speechChunks(text), index:0, voice:null, utterance:null };
+      const session = { chunks:speechChunks(text), index:0, voice:null, utterance:null, site:false };
+      active = session;
       label.textContent = '停止朗读';
       icon.setAttribute('href', '#icon-stop');
+      // Unlock on the tap so mobile browsers can play after the recordings finish loading.
+      siteAudio.unlock().catch(() => {});
+      if (preference.value === 'site' || !available) { useSiteVoice(session); return; }
       status.textContent = '正在准备粤语声音…';
       timer = setTimeout(() => {
         startWhenReady();
-        if (active && !active.voice) finish(missingVoice);
+        if (active === session && !session.voice) useSiteVoice(session, '这台设备没有可用的粤语声音，正在使用站内声音…');
       }, 2400);
       startWhenReady();
+    });
+    preference.addEventListener('change', () => {
+      finish();
+      try { localStorage.setItem('zijian.voice', preference.value); } catch { /* Optional preference. */ }
     });
     document.addEventListener('zijian-dictionary-audio', () => { if (active) finish(); });
     window.addEventListener('pagehide', () => finish());

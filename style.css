@@ -57,8 +57,9 @@ main{padding-top:27px}
 .result-tools{display:flex;align-items:center;gap:6px}.result .panel-head{flex-wrap:wrap;padding-block:4px}
 .result-tools .read-button{gap:5px;min-height:40px;padding:7px 10px;background:var(--green);color:#fff}
 .result-tools .read-button:hover:not(:disabled){background:#184538;color:white}
-.read-status{margin:0;padding:7px 17px;font-size:13px;line-height:1.5;color:var(--mid);background:#f1f5ef}
-.read-status:empty{padding:0}
+.read-settings{display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap;padding:6px 14px;border-bottom:1px solid #e4e9e2;font-size:12px;color:var(--mid)}
+.read-settings label{white-space:nowrap}.read-settings select{font:inherit;color:var(--green);background:#f6f8f4;border:1px solid var(--line);border-radius:5px;padding:4px}
+.read-status{margin:0;font-size:12px;line-height:1.5}.read-status:empty{display:none}
 .entry textarea{width:100%;min-height:178px;flex:1;resize:none;border:0;padding:19px 22px 10px;background:white;font:32px/1.55 var(--sc);color:#263e33;border-radius:0}
 .entry textarea[lang=zh-HK]{font-family:var(--hk)}
 .entry textarea:focus-visible{outline-offset:-3px}

@@ -1,0 +1,16 @@
+字間 · 站内粤语朗读
+
+粤语真人音节录音由 Cameron Wong（HUANG GUANNENG）制作，版权所有 © 2008–2022。
+Ekho 录音使用 GNU General Public License v2（GNU 通用公共许可证第 2 版）。本站节选录音，修剪片段边缘、加入极短淡化并转为 MP3，依原许可提供。本网站与 Ekho 作者无隶属关系。
+原始录音、索引及授权版本：
+https://github.com/hgneng/ekho/tree/6fb4ab363b714e3b2c9d6b29a788e22596a0824b/ekho-data
+
+整词及单字粤拼取自 Rime Cantonese（粤拼输入方案）与 CanCLID 粤拼词库。按 CC BY 4.0（署名 4.0 国际）使用，作者与历史见：
+https://github.com/rime/rime-cantonese/tree/259f0e48bba840c3a2e0d117539e96937f3d89bc
+https://github.com/CanCLID/rime-cantonese-upstream
+https://creativecommons.org/licenses/by/4.0/
+本站按录音覆盖筛选读音，并合并本站小学字词表中的读音。网站自行确定默认读法和整词例外，标点停顿与声音衔接由网站处理。
+
+可下载的对应数据源、完整许可与生成脚本与本文件放在同一目录：
+https://ericxuzi.github.io/zijian/credits/cantonese-voice-source.zip
+解压后使用其中的 build_voice.py，传入解压目录和字間网站目录即可重建语音资产。生成过程使用 Python、NumPy 和 FFmpeg。声音和词库按原许可提供，不作担保。
