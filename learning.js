@@ -92,6 +92,7 @@
     if (activeAudio) { activeAudio.onended = activeAudio.onerror = null; activeAudio.pause(); activeAudio=null; }
   }
   function playReading(language, syllables) {
+    document.dispatchEvent(new Event('zijian-dictionary-audio'));
     stopAudio();
     const serial=audioSerial;
     const path=language==='jyut'?'jyutping':'pinyin';
@@ -337,6 +338,12 @@
     for (const option of el('guides').querySelectorAll('button')) option.setAttribute('aria-pressed',String(option===b));
   });
   document.addEventListener('zijian-lookup',event=>lookupText(event.detail,true));
+  document.addEventListener('zijian-sentence-audio',()=>{
+    if (activeAudio) {
+      stopAudio();
+      el('audio-tip').textContent='点拼音播放教育局读音，需联网。';
+    }
+  });
   window.addEventListener('pagehide',stopAudio);
   if (new URLSearchParams(location.search).get('lookup')==='radical') mode.value='radical';
   updateMode();search();

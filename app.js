@@ -7,6 +7,7 @@
   const gridButton = byId('grid');
   const copyButton = byId('copy');
   const notice = byId('notice');
+  const sentenceReader = window.createCantoneseReader?.();
   const directionButtons = document.querySelectorAll('[data-direction]');
   const segmenter = typeof Intl.Segmenter === 'function' ? new Intl.Segmenter('zh', { granularity: 'grapheme' }) : null;
   const isHan = /\p{Script=Han}/u;
@@ -109,6 +110,7 @@
     generation += 1;
     resetCopy();
     result = convert(source.value, direction);
+    sentenceReader?.setText(direction === 'forward' ? result : source.value);
     graphemes = splitGraphemes(result);
     const originalChars = direction === 'reverse' ? splitGraphemes(source.value) : graphemes;
     referenceChars = originalChars.length === graphemes.length ? originalChars : [];

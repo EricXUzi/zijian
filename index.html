@@ -7,18 +7,21 @@
   <meta name="description" content="查香港繁体字，用手写楷书和米字格对照笔画。">
   <title>字間 · 简繁转换</title>
   <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css?v=radicals2">
+  <link rel="stylesheet" href="style.css?v=speech1">
   <script src="assets/opencc-1.4.2.js" defer></script>
-  <script src="app.js" defer></script>
+  <script src="cantonese-reader.js?v=1" defer></script>
+  <script src="app.js?v=speech1" defer></script>
   <script src="assets/learning-data.js" defer></script>
   <script src="stroke-player.js" defer></script>
-  <script src="learning.js?v=radicals2" defer></script>
+  <script src="learning.js?v=speech1" defer></script>
 </head>
 <body>
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
     <symbol id="icon-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.4 9a2.7 2.7 0 1 1 4.3 2.2c-1.2.8-1.7 1.3-1.7 2.8m0 2.7h.01"/></symbol>
     <symbol id="icon-arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
     <symbol id="icon-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h3"/></symbol>
+    <symbol id="icon-speaker" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zM16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></symbol>
+    <symbol id="icon-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1" fill="currentColor"/></symbol>
     <symbol id="icon-erase" viewBox="0 0 24 24"><path d="m4 12 8.5-8.5a1.7 1.7 0 0 1 2.4 0l5.6 5.6a1.7 1.7 0 0 1 0 2.4L12 20H9l-5-5a2 2 0 0 1 0-3Zm4-4 8 8m-4 4h9"/></symbol>
     <symbol id="icon-grid" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="1"/><path d="M12 4v16M4 12h16" stroke-dasharray="2 2"/></symbol>
     <symbol id="icon-pen" viewBox="0 0 24 24"><path d="m14 5 5 5M4 20l4.8-1.1L20 7.7a2.1 2.1 0 0 0 0-3l-.7-.7a2.1 2.1 0 0 0-3 0L5.1 15.2 4 20Z"/></symbol>
@@ -52,7 +55,8 @@
       </section>
       <section class="panel result" aria-labelledby="result-title">
         <div class="panel-head"><h2><svg class="icon"><use href="#icon-book"/></svg><span id="result-title">香港繁体</span></h2>
-          <button type="button" class="text-btn grid-button" id="grid" aria-pressed="true"><svg class="icon"><use href="#icon-grid"/></svg>米字格</button></div>
+          <div class="result-tools"><button type="button" id="sentence-read" class="text-btn read-button" disabled><svg class="icon" aria-hidden="true"><use id="read-icon" href="#icon-speaker"/></svg><span id="read-label">粤语朗读</span></button><button type="button" class="text-btn grid-button" id="grid" aria-pressed="true"><svg class="icon"><use href="#icon-grid"/></svg>米字格</button></div></div>
+        <p id="read-status" class="read-status" role="status"></p>
         <div class="paper" id="paper"><div id="output" class="output gridded" lang="zh-HK" role="region" aria-label="转换结果" tabindex="0"></div><p class="empty" id="empty" hidden>输入文字后，楷书会显示在这里。</p></div>
         <div class="result-foot"><div class="size-control"><label for="size">字号</label><input id="size" type="range" min="24" max="120" step="2" value="56"><output for="size" id="size-value">56</output></div>
           <button type="button" id="copy" class="copy"><svg class="icon"><use id="copy-icon" href="#icon-copy"/></svg><span id="copy-label">复制结果</span></button></div>
@@ -112,6 +116,7 @@
   <noscript><p class="wrap">请在浏览器中启用 JavaScript（网页脚本）以转换文字。</p></noscript>
   <dialog id="details" aria-labelledby="dialog-title"><div class="dialog-head"><h2 id="dialog-title">使用说明</h2><button type="button" id="close" aria-label="关闭"><svg class="icon"><use href="#icon-close"/></svg></button></div>
     <div id="help-content" class="dialog-body"><h3>查一个词</h3><p>在原文框输入或粘贴字词，右侧会即时显示楷书。遇到「发」「干」等字，输入整个词更准确。</p>
+      <h3>听整句粤语</h3><p>输入一句或一段话，点结果旁的「粤语朗读」，就会按原句用词连续朗读。两个转换方向都可以听。再点一次可以停止。朗读使用设备里的粤语声音。</p>
       <h3>查读音与笔顺</h3><p>点转换结果中的字，或到「小学字词」按部首、笔画、粤语或普通话拼音找字。点拼音听读音，点「下一笔」逐笔对照。官方字卡提供完整配词和不同粤音标记。</p><h3>对着写</h3><p>拖动字号滑块放大笔画，点「米字格」开关辅助线。字号和米字格设置会保存在当前浏览器。</p>
       <h3>读香港繁体</h3><p>点「香港繁体 → 简体」，可以把学校通告转成简体来读。切换方向时，当前结果会成为新的原文。转换保留原句用词，粤语口语词也会保留。</p></div>
     <div id="credits-content" class="dialog-body" hidden><h3>香港字形</h3><p>繁体字优先使用「自由香港楷书」。这套字库以香港小学常用字为基础，字库未收录的字会使用备用楷书或设备字体。</p><p><a href="https://freehkfonts.opensource.hk/download/" target="_blank" rel="noopener">自由香港字型</a> · <a href="credits/hong-kong-kai-notice.txt" target="_blank" rel="noopener">鸣谢与署名</a> · <a href="https://creativecommons.org/licenses/by/4.0/deed.zh-hans" target="_blank" rel="noopener">署名 4.0 授权</a></p>
